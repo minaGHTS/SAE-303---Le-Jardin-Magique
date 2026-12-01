@@ -15,7 +15,7 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   display: grid; gap: 12px; padding: 16px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 }
-.carte { padding: 12px 16px; border-radius: 12px; background: #fff; border-left: 6px solid #9db3a5; }
+.carte { padding: 12px 16px; border-radius: 12px; background: #FFFCD7; border-left: 6px solid #9db3a5; }
 .carte h2 { margin: 0 0 6px; font-size: 17px; }
 .carte p { margin: 2px 0; }
 .carte[data-sol="dry"] { border-left-color: #d9822b; }
