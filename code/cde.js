@@ -141,4 +141,3 @@ const route = () => view((location.hash || '#accueil').slice(1));
 theme();
 addEventListener('hashchange', route);
 route();
-```[cite: 1]
