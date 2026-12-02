@@ -52,7 +52,11 @@ function creerAncre(cible) {
   const ancre = document.createElement('a-entity');
   ancre.setAttribute('mindar-image-target', 'targetIndex: ' + cible.target_index);
 
-  // Le bandeau 3D (désactivable dans les paramètres)
+  const plante = document.createElement('a-entity');
+  plante.setAttribute('plante-3d', '');
+  ancre.append(plante);
+
+  // Le bandeau 3D
   if (avec3d) {
     const bandeau = document.createElement('a-plane');
     bandeau.setAttribute('width', 1);
@@ -62,20 +66,24 @@ function creerAncre(cible) {
     bandeau.setAttribute('opacity', 0.85);
     ancre.append(bandeau);
 
-    // Le texte du bandeau (étiquette)
     if (etiquettes) {
       const texte = document.createElement('a-text');
       texte.setAttribute('value', sansAccents(notre ? cible.tracker.name : cible.tracker.group));
       texte.setAttribute('align', 'center');
-      texte.setAttribute('width', 0.95); // la largeur du bandeau
-      texte.setAttribute('wrap-count', 30); // taille du texte : 30 caractères par ligne
+      texte.setAttribute('width', 0.95);
+      texte.setAttribute('wrap-count', 30);
       texte.setAttribute('position', '0 0.65 0.01');
       ancre.append(texte);
     }
   }
 
-  ancre.addEventListener('targetFound', () => trackerTrouve(cible));
+  ancre.addEventListener('targetFound', () => {
+    trackerTrouve(cible);
+    plante.components['plante-3d'].pousser();
+  });
+
   ancre.addEventListener('targetLost', () => trackerPerdu(cible));
+
   return ancre;
 }
 
