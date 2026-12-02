@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/dist/mindar-image.prod.js"></script>
+
+    
   <title>Mode AR · Le Jardin Magique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Versions figées : MindAR 1.2.5 est validé avec A-Frame 1.5.0, ne montez pas A-Frame -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -23,6 +26,7 @@
     <main class="ar-wrap">
       <div class="ar">
         <!-- Espace caméra -->
+         
         <div id="ar">
           <a-scene
             mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
