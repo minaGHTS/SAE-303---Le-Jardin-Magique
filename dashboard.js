@@ -158,17 +158,34 @@ async function lireMeteo() {
   const reponse = await lireApi('/devices');
   const appareils = Array.isArray(reponse) ? reponse : reponse.devices || [];
   const station = appareils.find(d => !d.device_id.startsWith('capteur-jardin-sol'));
-  if (!station) return [];
-  const fiche = await lireApi('/devices/' + station.device_id);
-  return fiche.latest || [];
+  if (!station) return { id: null, latest: [] };
+  const detail = await lireApi('/devices/' + station.device_id);
+  return { id: station.device_id, latest: detail.latest || [] };
 }
 
-// Une tuile météo. La direction du vent (en degrés) reçoit aussi un point cardinal.
-const points = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
-function tuile(m) {
-  let valeur = texte(m);
-  if (m.v !== null && /direction/i.test(m.label)) valeur += ' ' + points[Math.round(m.v / 45) % 8];
-  return `<div class="tuile"><span>${esc(m.label)}</span><b>${valeur}</b></div>`;
+// Cherche une mesure par son nom (clé ou libellé). "sauf" écarte les faux résultats.
+function cherche(mesures, motif, sauf) {
+  return mesures.find(m => {
+    const nom = m.sensor + ' ' + m.label;
+    return motif.test(nom) && !(sauf && sauf.test(nom));
+  });
+}
+
+// L'historique d'une mesure : une valeur par jour -> [{ t, v }, ...]
+async function historique(appareil, capteur, agregat, jours) {
+  const chemin = `/devices/${appareil}/measurements?metric=${capteur}&from=-${jours}d&interval=1d&agg=${agregat}`;
+  const donnees = await lireApi(chemin);
+  return donnees.points.filter(p => p.v !== null);
+}
+
+// "2026-12-03T10:00:00Z" -> "il y a 5 min"
+function ilYa(t) {
+  if (!t) return 'inconnue';
+  const min = Math.round((Date.now() - new Date(t)) / 60000);
+  if (min < 1) return 'à l’instant';
+  if (min < 60) return 'il y a ' + min + ' min';
+  if (min < 1440) return 'il y a ' + Math.round(min / 60) + ' h';
+  return 'il y a ' + Math.round(min / 1440) + ' j';
 }
 
 /* ---------- Les trois pages ---------- */
@@ -182,17 +199,57 @@ async function chargerTracker() {
 
 async function pageAccueil() {
   const t = await chargerTracker();
-  // Si la météo ne répond pas, on affiche quand même les plantes
-  const [plants, meteo] = await Promise.all([lirePlants(t.plants), lireMeteo().catch(() => [])]);
+  // Si la météo ne répond pas, on affiche quand même le reste
+  const [plants, meteo] = await Promise.all([lirePlants(t.plants), lireMeteo().catch(() => ({ id: null, latest: [] }))]);
 
-  let d = new Date().toLocaleDateString('fr-FR', formatsDate[S.date] || formatsDate.long);
-  d = d[0].toUpperCase() + d.slice(1);
+  // La sonde du tracker mesure le sol de toutes ses plantes : on lit la première
+  const sol = plants.length ? plants[0].latest : [];
+  const humidite = mesure({ latest: sol }, 'soil_moisture');
+  const tempSol = mesure({ latest: sol }, 'soil_temperature');
 
-  const blocMeteo = meteo.length
-    ? `<section class="parcelle"><h2><span>Météo</span>Station du jardin</h2><div class="tuiles">${meteo.map(tuile).join('')}</div></section>`
-    : '';
+  // Les mesures de la station météo
+  const m = meteo.latest;
+  const vent = cherche(m, /vitesse|wind.?speed/i, /rafale|gust/i);
+  const rafale = cherche(m, /rafale|gust/i) || vent;
+  const direction = cherche(m, /direction|wind.?dir/i);
+  const pluie = cherche(m, /pluie|rain/i);
+  const tempAir = cherche(m, /temp/i, /sol|soil/i);
 
-  return `<p class="date">${d}</p>${blocMeteo}
+  // L'historique de chaque graphique (liste vide si la mesure n'existe pas)
+  const lire = (mes, agregat, jours) =>
+    mes && meteo.id ? historique(meteo.id, mes.sensor, agregat, jours).catch(() => []) : [];
+  const [histVent, histRafale, histPluie] = await Promise.all([
+    lire(vent, 'mean', 5), lire(rafale, 'max', 6), lire(pluie, 'max', 6)
+  ]);
+
+  // Les autres mesures du sol (conductivité, permittivité...) : la liste s'adapte à l'API
+  const infos = sol.filter(x => x.sensor !== 'soil_moisture')
+    .map(x => `<p>${esc(x.label)} : <b>${texte(x)}</b></p>`).join('');
+
+  const derniere = [...sol, ...m].map(x => x.t).filter(Boolean).sort().pop();
+  const date = new Date().toLocaleDateString('fr-FR', formatsDate[S.date] || formatsDate.long);
+
+  return `<h2 class="tdb-titre">Tableau de bord</h2>
+    <p class="date">${date[0].toUpperCase() + date.slice(1)}</p>
+    <p class="maj"><u>Dernière actualisation des données :</u><br>${ilYa(derniere)}</p>
+
+    <div class="tdb">
+      <div class="col">
+        <section class="bloc b-sol">${anneau(humidite)}
+          <div class="tubes">${thermometre('Sol', tempSol, 'sol')}${thermometre('Air', tempAir, 'air')}</div>
+          <h3>Température</h3></section>
+      </div>
+      <div class="col">
+        <section class="bloc"><h3>Vitesse du vent</h3><small>En ${vent && vent.unit ? vent.unit : 'km/h'}</small>${courbe(histVent, ROSE)}</section>
+        <section class="bloc b-pluie"><h3>Cumul de pluie</h3>${barres(histPluie)}</section>
+      </div>
+      <div class="col">
+        <section class="bloc"><h3>Informations importantes</h3>${infos || '<p class="info">Aucune donnée.</p>'}</section>
+        <section class="bloc"><h3>Direction du vent</h3>${boussole(direction)}</section>
+        <section class="bloc b-int"><h3>Intensité du vent</h3>${courbe(histRafale, VIOLET)}</section>
+      </div>
+    </div>
+
     <section class="parcelle"><h2><span>Parcelle</span>${t.name}</h2><ul class="plants">
     ${plants.map(p => `<li><a href="#${slug(p)}">
       <i class="dot" data-sol="${etatSol(p)}"></i>
@@ -299,3 +356,12 @@ const route = () => view((location.hash || '#accueil').slice(1));
 theme();
 addEventListener('hashchange', route);
 route();
+
+// Toutes les minutes, on met à jour le tableau de bord sans afficher "Chargement…"
+setInterval(async () => {
+  if (courant !== 'accueil' && courant !== '') return;
+  try {
+    const html = await pageAccueil();
+    if (courant === 'accueil' || courant === '') $('#v').innerHTML = html;
+  } catch (e) {}
+}, 60 * 1000);
