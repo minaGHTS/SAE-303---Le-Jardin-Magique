@@ -1,0 +1,80 @@
+/* Tableau de bord : couleurs et mise en page de la maquette Figma.
+   Ce fichier se charge après style.css et change seulement ce qui diffère. */
+
+/* ---------- Couleurs du mode clair (vert anis et violet) ---------- */
+:root[data-theme="light"] {
+  --bg: #fff;
+  --header: #d4e56e;
+  --nav: #d4e56e;
+  --panel: #e3eeaa;
+  --bar: #5b4a7a;
+  --knob: #5b4a7a;
+}
+
+/* ---------- Titre de la page ---------- */
+.tdb-titre { margin: 4px 0 0; text-align: center; font-size: 32px; font-weight: 700; }
+.date { margin: 2px 0 6px; font-size: 13px; font-weight: 500; }
+.maj { margin: 0 0 14px; text-align: center; font-size: 12px; opacity: .75; }
+.maj u { font-weight: 700; }
+
+/* ---------- Grille : une colonne sur téléphone, trois sur ordinateur ---------- */
+.tdb { display: grid; gap: 8px; padding: 8px; background: var(--panel); }
+.col { display: flex; flex-direction: column; gap: 8px; }
+
+.bloc { padding: 12px; background: var(--item); color: var(--on-item); }
+.bloc h3 { margin: 0 0 6px; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.bloc small { display: block; margin-bottom: 4px; font-size: 9px; font-weight: 700; }
+.bloc p { margin: 3px 0; font-size: 14px; }
+.b-pluie, .b-int, .b-sol { flex: 1; }
+.b-pluie h3, .b-int h3, .bloc:nth-child(2) h3 { opacity: .6; }
+.b-pluie h3, .b-int h3 { text-align: center; font-size: 17px; }
+.col:last-child .bloc:nth-child(2) h3 { text-align: center; font-size: 17px; }
+
+/* ---------- Graphiques ---------- */
+.graph { display: block; width: 100%; height: auto; }
+.graph .gr { stroke: currentColor; stroke-opacity: .2; stroke-dasharray: 3 3; }
+.graph .ax { font: 600 7px Montserrat, sans-serif; fill: currentColor; opacity: .7; }
+.graph .val { font: 700 8px Montserrat, sans-serif; }
+
+/* ---------- Cercle d'humidité ---------- */
+.anneau { display: block; width: 150px; margin: 4px auto 12px; }
+.anneau circle { fill: none; stroke-width: 7; }
+.anneau .fond { stroke: #b3b0bb; }
+.anneau .plein { stroke: #5b4a7a; stroke-linecap: round; transition: stroke-dasharray .6s; }
+.anneau .grand { font: 700 17px Montserrat, sans-serif; fill: #5b4a7a; }
+.anneau .petit { font: 600 6px Montserrat, sans-serif; fill: #8a8794; }
+
+/* ---------- Thermomètres ---------- */
+.tubes { display: flex; justify-content: center; gap: 12px; }
+.thermo { position: relative; width: 66px; height: 250px; }
+.thermo .nom { position: absolute; z-index: 1; top: 14px; left: 0; right: 0; text-align: center; font: 400 16px 'Bebas Neue', Impact, sans-serif; color: #231F28; }
+.tube { position: relative; height: 100%; display: flex; align-items: flex-end; overflow: hidden; border: 6px solid; border-radius: 33px; }
+.niveau { position: relative; width: 100%; min-height: 4px; transition: height .6s; }
+.niveau span { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font: 700 12px Montserrat, sans-serif; color: #231F28; }
+
+.thermo.sol .tube { background: #d4e56e; border-color: #7a8a1f; }
+.thermo.sol .niveau { background: linear-gradient(#b79cf0, #7a5fc0); }
+.thermo.air .nom, .thermo.air .niveau span { color: #fff; }
+.thermo.air .tube { background: #5b4a7a; border-color: #231F28; }
+.thermo.air .niveau { background: linear-gradient(#a9b84a, #7e8c2b); }
+
+.b-sol h3 { margin-top: 10px; text-align: center; font-size: 16px; opacity: .6; }
+
+/* ---------- Boussole ---------- */
+.boussole { display: block; width: 150px; margin: 4px auto; }
+.boussole .cadran { fill: #f4fbb8; stroke: #d4e56e; stroke-width: 4; }
+.boussole text { font: 700 9px Montserrat, sans-serif; fill: #231F28; }
+
+/* ---------- Ordinateur : trois colonnes, et menu dans l'en-tête ---------- */
+@media (min-width: 900px) {
+  .tdb { grid-template-columns: 1.1fr 2.4fr 1.4fr; }
+
+  #app { position: relative; }
+  nav { position: absolute; top: 0; right: 32px; height: 62px; display: flex; align-items: center; gap: 16px; background: none; border: 0; }
+  nav::before { display: none; }
+  nav a:first-child { display: none; }
+  nav a:nth-child(2) { height: auto; padding: 4px 18px 2px; border: 2px solid currentColor; border-radius: 999px; font: 400 18px 'Bebas Neue', Impact, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  nav a:nth-child(3) { height: auto; }
+  nav a:nth-child(3) svg { display: block; }
+  nav a:nth-child(3) span { display: none; }
+}
