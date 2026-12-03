@@ -289,7 +289,8 @@ async function pageDetail(code) {
 }
 
 function pageParametres() {
-  return `<h2 class="pt">Paramètres</h2>
+  return `<a class="back back-param" href="#accueil" aria-label="Retour à l’accueil">${svg('back')}</a>
+    <h2 class="pt">Paramètres</h2>
     <section class="sec"><h3>Affichage</h3>
       ${tog('dark', 'Mode sombre', document.documentElement.dataset.theme === 'dark')}
       ${sel('date', 'Format de la date', [['long', 'Complet'], ['court', '02/12/2026'], ['abrege', 'mer. 2 déc.']])}
