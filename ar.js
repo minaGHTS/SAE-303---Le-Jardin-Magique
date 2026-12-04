@@ -1,4 +1,3 @@
-
 const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut');
 const panneau = document.querySelector('#panneau');
@@ -22,7 +21,7 @@ const etiquettes = reglages.labels !== false;
 // Réglages des cartes et du jardin
 const SOL_Y = -0.5;
 const HAUTEUR_CARTES = 1.6;
-const COLONNES = 2;
+const COLONNES = 3;
 const ECHELLE_CARTE = 1.6;
 const RAFRAICHIR_MS = 15000;
 
